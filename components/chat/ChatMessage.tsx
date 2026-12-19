@@ -1,5 +1,7 @@
 import type { UIMessage } from "ai"
 import { Bot, UserRound } from "lucide-react"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
 
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Message, MessageContent, MessageHeader } from "@/components/ui/message"
@@ -12,6 +14,7 @@ type ChatMessageProps = {
 
 export function ChatMessage({ message, scrollAnchor }: ChatMessageProps) {
   const isUser = message.role === "user"
+  const isAssistant = message.role === "assistant"
   const textParts = message.parts.filter((part) => part.type === "text")
 
   return (
@@ -39,10 +42,25 @@ export function ChatMessage({ message, scrollAnchor }: ChatMessageProps) {
             variant={isUser ? "tinted" : "muted"}
             className="max-w-full"
           >
-            <BubbleContent className="whitespace-pre-wrap">
-              {textParts.map((part, partIndex) => (
-                <span key={`${message.id}-${partIndex}`}>{part.text}</span>
-              ))}
+            <BubbleContent
+              className={
+                isAssistant
+                  ? "[&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-background/70 [&_code]:px-1 [&_code]:py-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_p]:my-2 [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-background/70 [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5"
+                  : "whitespace-pre-wrap"
+              }
+            >
+              {textParts.map((part, partIndex) =>
+                isAssistant ? (
+                  <ReactMarkdown
+                    key={`${message.id}-${partIndex}`}
+                    remarkPlugins={[remarkGfm]}
+                  >
+                    {part.text}
+                  </ReactMarkdown>
+                ) : (
+                  <span key={`${message.id}-${partIndex}`}>{part.text}</span>
+                )
+              )}
             </BubbleContent>
           </Bubble>
         </MessageContent>
